@@ -71,14 +71,7 @@ public class MainScene extends Application {
 
         //buttons
         Button toggleBoxButton = new Button("Show Boxes");
-        toggleBoxButton.setStyle(
-                "-fx-background-color: #e0aee0; "
-                + "-fx-text-fill: white; "
-                + "-fx-font-weight: bold; "
-                + "-fx-background-radius: 10; "
-                + "-fx-margin-left: 5; "
-                + "-fx-padding: 10 10;"
-        );
+        toggleBoxButton.getStyleClass().addAll("aquarium-button", "aquarium-button-debug");
         toggleBoxButton.setOnAction(e -> {
             boolean newShowBox = !gameLoop.isShowBox();
             gameLoop.setShowBox(newShowBox);
@@ -86,14 +79,7 @@ public class MainScene extends Application {
         });
 
         Button playPauseButton = new Button("Pause");
-        playPauseButton.setStyle(
-                "-fx-background-color: #aee0ae; "
-                + "-fx-text-fill: white; "
-                + "-fx-font-weight: bold; "
-                + "-fx-background-radius: 10; "
-                + "-fx-margin: 5; "
-                + "-fx-padding: 10 10;"
-        );
+        playPauseButton.getStyleClass().addAll("aquarium-button", "aquarium-button-play");
 
         playPauseButton.setOnAction(e -> {
             boolean runningState = !gameLoop.isRunning();
@@ -107,9 +93,11 @@ public class MainScene extends Application {
         canvas.setOnMouseClicked(e -> entities.add(entityFactory.createFood(new Position(e.getX(), e.getY()))));
 
         Button addFishButton = new Button("Añadir pez");
+        addFishButton.getStyleClass().addAll("aquarium-button", "aquarium-button-fish");
         addFishButton.setOnAction(e -> entities.add(entityFactory.createMulticolorFish(
                 new Position(canvas.getWidth() / 2, canvas.getHeight() / 2))));
         Button resetButton = new Button("Reiniciar");
+        resetButton.getStyleClass().addAll("aquarium-button", "aquarium-button-reset");
         resetButton.setOnAction(e -> {
             entities.clear();
             entities.addAll(entityFactory.createInitialPopulation(
@@ -124,7 +112,8 @@ public class MainScene extends Application {
                 addFishButton, resetButton, instructions);
         buttonLayout.setHgap(10);
         buttonLayout.setVgap(6);
-        buttonLayout.setStyle("-fx-padding: 8; -fx-alignment: center-left;");
+        buttonLayout.setStyle("-fx-padding: 10 14; -fx-alignment: center-left; -fx-background-color: #f3f8fa;");
+        instructions.setStyle("-fx-text-fill: #36566a; -fx-font-size: 13px; -fx-padding: 0 4;");
 
         Pane aquarium = new Pane(canvas);
         canvas.widthProperty().bind(aquarium.widthProperty());
@@ -133,7 +122,9 @@ public class MainScene extends Application {
         layout.setTop(buttonLayout);
         layout.setCenter(aquarium);
 
-        stage.setScene(new Scene(layout, canvasWidth, canvasHeight + 50));
+        Scene scene = new Scene(layout, canvasWidth, canvasHeight + 50);
+        scene.getStylesheets().add(getClass().getResource("/Styles/aquarium.css").toExternalForm());
+        stage.setScene(scene);
         stage.setTitle("Acuario JavaFX");
         stage.setMinWidth(520);
         stage.setMinHeight(350);

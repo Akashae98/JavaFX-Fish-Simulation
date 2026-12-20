@@ -116,10 +116,23 @@ public class RenderSystem extends GameSystem {
         }
         double radius = collider.getRadius(transform);
         gc.save();
-        gc.setFill(Color.rgb(211, 132, 57));
-        gc.fillOval(transform.getX() - radius, transform.getY() - radius, radius * 2, radius * 2);
-        gc.setStroke(Color.rgb(255, 215, 143));
-        gc.strokeOval(transform.getX() - radius, transform.getY() - radius, radius * 2, radius * 2);
+        double pelletWidth = radius * 2.0;
+        double pelletHeight = radius * 1.25;
+        double left = transform.getX() - pelletWidth / 2.0;
+        double top = transform.getY() - pelletHeight / 2.0;
+        gc.setFill(new RadialGradient(0, 0, transform.getX() - radius * 0.3,
+                transform.getY() - radius * 0.35, radius * 1.4, false,
+                CycleMethod.NO_CYCLE,
+                new Stop(0, Color.rgb(255, 225, 160)),
+                new Stop(0.55, Color.rgb(199, 157, 105)),
+                new Stop(1, Color.rgb(113, 81, 57))));
+        gc.fillOval(left, top, pelletWidth, pelletHeight);
+        gc.setStroke(Color.rgb(255, 239, 204, 0.9));
+        gc.setLineWidth(1.2);
+        gc.strokeOval(left, top, pelletWidth, pelletHeight);
+        gc.setFill(Color.rgb(255, 247, 220, 0.8));
+        gc.fillOval(transform.getX() - radius * 0.35, transform.getY() - radius * 0.16,
+                Math.max(2, radius * 0.22), Math.max(2, radius * 0.16));
         gc.restore();
     }
 
