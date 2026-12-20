@@ -6,6 +6,8 @@ package com.mycompany.animacionpecera;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.net.URL;
+import java.util.Objects;
 import javafx.scene.image.Image;
 
 /**
@@ -25,18 +27,27 @@ public class ImageManager {
     }
 
     public void loadImage(String key, String path) {
+        Objects.requireNonNull(key, "key");
+        Objects.requireNonNull(path, "path");
         if (!images.containsKey(key)) {
-            try {
-                Image image = new Image(path);
-                images.put(key, image);
-            } catch (Exception e) {
-                System.out.println("Error loading image: " + path + ", " + e.getMessage());
+            URL resource = ImageManager.class.getResource(path);
+            if (resource == null) {
+                throw new IllegalArgumentException("Image resource not found: " + path);
             }
+            Image image = new Image(resource.toExternalForm());
+            if (image.isError()) {
+                throw new IllegalStateException("Could not load image resource: " + path, image.getException());
+            }
+            images.put(key, image);
         }
     }
 
     public Image getImage(String key) {
-        return images.get(key);
+        Image image = images.get(key);
+        if (image == null) {
+            throw new IllegalArgumentException("Image key has not been loaded: " + key);
+        }
+        return image;
     }
 
     public boolean hasImage(String key) {

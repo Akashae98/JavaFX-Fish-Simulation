@@ -45,6 +45,7 @@ public class DebugCollisionRender extends GameSystem {
                 Transform transform = entity.getComponent(Transform.class);
 
                 gc.save();
+                // Colliders use axis-aligned bounds, even when a sprite is rotated.
                 gc.setTransform(getAffineTransform(transform));
                 gc.setStroke(Color.MAGENTA);
 
@@ -73,10 +74,6 @@ public class DebugCollisionRender extends GameSystem {
 
         //Important order: translate -> rotate -> scale
         affine.appendTranslation(transform.getX(), transform.getY());
-
-        if (transform.getRotation() != 0) {
-            affine.appendRotation(Math.toDegrees(transform.getRotation()));
-        }
 
         return affine;
     }

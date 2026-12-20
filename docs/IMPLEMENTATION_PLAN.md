@@ -1,6 +1,6 @@
 # Plan: pecera ECS interactiva
 
-Estado: propuesta basada en `ECS_#33` (`2a3e6f1`, 20-12-2026). Este documento define el trabajo antes de repartir archivos entre agentes.
+Estado: plan de `ECS_#33`, iniciado desde `2a3e6f1` el 20-12-2026. La sección de inventario conserva los hallazgos iniciales; el avance figura al final.
 
 ## Resultado de producto
 
@@ -26,12 +26,12 @@ Fuera de esta entrega: reproducción de peces, depredadores, persistencia de acu
 
 1. `Transform` es la posición y escala de una entidad. Quitar el componente duplicado solo después de comprobar que ninguna rama o código vigente lo requiere.
 2. Los componentes guardan datos; los sistemas aplican reglas. La UI solicita acciones; no implementa persecución ni consumo.
-3. Las entidades de comida tienen un componente `FoodComponent` con cantidad/vida restante y un `CircleCollider`; pueden dibujarse sin depender de un recurso externo nuevo si se acuerda una representación simple.
+3. Las entidades de comida tienen un `FoodComponent` marcador y un `CircleCollider`. Cada pellet desaparece al primer contacto; se dibuja sin recurso externo nuevo.
 4. El comportamiento de pez se modela con `FishComponent` (marca) y `SteeringComponent` (velocidad preferida, alcance de detección y objetivo opcional). No usar `SpriteComponent` como forma de identificar peces.
-5. Un `FoodInteractionSystem` busca comida cercana y registra el consumo. Para la escala inicial (decenas de peces y pocas piezas de comida) vale un recorrido simple. Medir antes de introducir índices espaciales.
-6. El orden de actualización es: entradas pendientes -> selección de objetivo y steering -> movimiento -> límites -> consumo y eliminación diferida -> orientación -> render -> depuración/HUD. Eliminar entidades después de los recorridos que las usan.
+5. Un `FoodInteractionSystem` comprueba el contacto pez-comida y retira el pellet. Para la escala inicial (decenas de peces y pocas piezas de comida) vale un recorrido simple. Medir antes de introducir índices espaciales.
+6. El orden de actualización es: selección de objetivo y steering -> movimiento -> límites -> consumo y eliminación diferida -> orientación -> render -> depuración/HUD. Los eventos JavaFX añaden entidades en el mismo hilo entre cuadros.
 7. El paso de tiempo se expresa en segundos, con tope para evitar saltos tras pausas o ventanas bloqueadas. Sin `sleep` en el hilo de JavaFX.
-8. La aleatoriedad se inyecta o se pasa desde un lugar central, con semilla fija en pruebas. La API cuántica queda fuera del ciclo por cuadro.
+8. La fábrica recibe un generador `Random`, que permite una semilla fija en pruebas. La API cuántica queda fuera del ciclo por cuadro.
 9. Las reglas de steering, límites y consumo deben poder probarse sin abrir JavaFX. No introducir una jerarquía o framework ECS adicional.
 
 ## Tickets propuestos
@@ -54,6 +54,12 @@ Fuera de esta entrega: reproducción de peces, depredadores, persistencia de acu
 3. **Integración:** una persona integra T2 y T5, porque ambos tocan `GameLoop`/`MainScene`; después ejecuta T7. No ejecutar agentes que modifiquen simultáneamente `MainScene`, `GameLoop` o `pom.xml` en el mismo checkout.
 
 Antes de cada integración: compilar, ejecutar pruebas y revisar `git diff`. Los agentes pueden preparar commits en la misma rama, pero deben acordar propiedad de archivos y evitar `reset`, `rebase` o cambios de rama mientras otros trabajan.
+
+## Avance local (20-12-2026)
+
+- T0-T6 tienen implementación en el checkout compartido de `ECS_#33`; la generación de entidades se extrajo a `AquariumEntityFactory` y se añadió Reiniciar durante la integración.
+- `run.ps1 clean test` pasa 7 pruebas y `run.ps1 package` genera el JAR. `javafx:run` arrancó y permaneció abierto durante la comprobación de inicio, sin excepciones en consola.
+- T7 sigue pendiente de CI real en GitHub, comprobación visual/manual de controles y artefactos de escritorio por sistema operativo. No se ha publicado una release.
 
 ## Ideas para después
 

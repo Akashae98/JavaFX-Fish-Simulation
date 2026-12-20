@@ -31,6 +31,22 @@ mvn -version
 
 If `mvn` is not recognized, that is fine. The project includes Maven Wrapper.
 
+## Verify the build
+
+Run the unit tests before packaging or changing simulation rules:
+
+```powershell
+.\run.ps1 clean verify
+```
+
+On Linux or macOS with JDK 24 selected:
+
+```bash
+./mvnw clean verify
+```
+
+The project uses JUnit Jupiter 5. The desktop release workflow also runs the tests as part of `package`, and the `Verify` workflow checks pushes and pull requests.
+
 ## Run Options
 
 ### 1. Windows helper script
@@ -133,6 +149,10 @@ Retry with:
 .\mvnw.cmd clean compile
 .\mvnw.cmd javafx:run
 ```
+
+### Maven wrapper reports `NoClassDefFoundError` for a Maven library
+
+The wrapper may have an incomplete Maven distribution in the user cache. On Windows, inspect `%USERPROFILE%\.m2\wrapper\dists\apache-maven-3.9.14-bin` and compare the extracted `lib` directory with the cached `apache-maven-3.9.14-bin.zip`. Restore missing JAR files from that ZIP or move only the affected `apache-maven-3.9.14` cache directory aside, then run `mvnw.cmd -version` to download it again. This error happens before the application compiles.
 
 ## Related Files
 

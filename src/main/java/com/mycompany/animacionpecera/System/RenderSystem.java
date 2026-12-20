@@ -6,16 +6,22 @@ package com.mycompany.animacionpecera.System;
 
 import com.mycompany.animacionpecera.Components.Bubble;
 import com.mycompany.animacionpecera.Components.ColorSprite;
+import com.mycompany.animacionpecera.Components.CircleCollider;
+import com.mycompany.animacionpecera.Components.FoodComponent;
 import com.mycompany.animacionpecera.Components.SpriteComponent;
 import com.mycompany.animacionpecera.Components.Transform;
 import com.mycompany.animacionpecera.Entity;
+import com.mycompany.animacionpecera.ColorUtils;
 import com.mycompany.animacionpecera.ImageManager;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
+import javafx.scene.effect.ColorAdjust;
 import javafx.scene.paint.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  *
@@ -26,6 +32,7 @@ public class RenderSystem extends GameSystem {
     private final GraphicsContext gc;
     private final Canvas canvas;
     private final Paint background;
+    private final Map<ColorSprite, ColorAdjust> colorEffects = new WeakHashMap<>();
     private double time = 0;
 
     public RenderSystem(Canvas canvas) {
@@ -50,7 +57,18 @@ public class RenderSystem extends GameSystem {
         //paint entities
         for (Entity entity : entities) {
             Transform transform = entity.getComponent(Transform.class);
+            if (transform == null) {
+                continue;
+            }
+
+            if (entity.hasComponent(FoodComponent.class)) {
+                drawFood(entity, transform);
+            }
+
             SpriteComponent sprite = entity.getComponent(SpriteComponent.class);
+            if (sprite == null) {
+                continue;
+            }
 
             Image image = ImageManager.getInstance().getImage(sprite.imageKey);
             double height = image.getHeight();
@@ -67,30 +85,42 @@ public class RenderSystem extends GameSystem {
                 gc.strokeOval(transform.getX() - widthDraw / 2,
                         transform.getY() - widthDraw / 2, widthDraw, widthDraw);
             }
-            if (entity.hasComponent(Transform.class) && entity.hasComponent(SpriteComponent.class)) {
-                //save gc state
-                gc.save();
-                gc.setEffect(null);
-                // Apply color effect for ColorSprite
-                if (entity.hasComponent(ColorSprite.class)) {
-                    ColorSprite colorSprite = entity.getComponent(ColorSprite.class);
-                    gc.setEffect(colorSprite.getColorEffect());
-                }
-
-                // applies to translate and rotation
-                gc.setTransform(getAffineTransform(transform));
-
-                if (sprite.flip) {
-                    gc.scale(-1, 1);
-                }
-
-                gc.drawImage(image, -width / 2, -height / 2, width, height);
-
-                gc.restore();
+            gc.save();
+            gc.setEffect(null);
+            // Apply color effect for ColorSprite
+            if (entity.hasComponent(ColorSprite.class)) {
+                ColorSprite colorSprite = entity.getComponent(ColorSprite.class);
+                gc.setEffect(colorEffects.computeIfAbsent(colorSprite,
+                        color -> ColorUtils.createColorEffect(color.getHue(), color.getVariation())));
             }
+
+            // applies to translate and rotation
+            gc.setTransform(getAffineTransform(transform));
+
+            if (sprite.flip) {
+                gc.scale(-1, 1);
+            }
+
+            gc.drawImage(image, -width / 2, -height / 2, width, height);
+
+            gc.restore();
 
         }
 
+    }
+
+    private void drawFood(Entity entity, Transform transform) {
+        CircleCollider collider = entity.getComponent(CircleCollider.class);
+        if (collider == null) {
+            return;
+        }
+        double radius = collider.getRadius(transform);
+        gc.save();
+        gc.setFill(Color.rgb(211, 132, 57));
+        gc.fillOval(transform.getX() - radius, transform.getY() - radius, radius * 2, radius * 2);
+        gc.setStroke(Color.rgb(255, 215, 143));
+        gc.strokeOval(transform.getX() - radius, transform.getY() - radius, radius * 2, radius * 2);
+        gc.restore();
     }
 
     public void cleanCanvas() {

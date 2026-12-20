@@ -3,38 +3,36 @@
  */
 package com.mycompany.animacionpecera;
 
-import com.mycompany.animacionpecera.Components.*;
 import com.mycompany.animacionpecera.System.RenderSystem;
 import com.mycompany.animacionpecera.System.MovementSystem;
 import com.mycompany.animacionpecera.System.CanvasBounceSystem;
 import com.mycompany.animacionpecera.System.DebugCollisionRender;
 import com.mycompany.animacionpecera.System.GameSystem;
 import com.mycompany.animacionpecera.System.VelocitySystem;
+import com.mycompany.animacionpecera.System.FoodInteractionSystem;
+import com.mycompany.animacionpecera.System.SteeringSystem;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
+import javafx.scene.control.Label;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Principal Class which creates the window and the canvas to draw the animation.
- * Controls the animation of fishes and bubbles. You can add fishes with a click
- * on the mousse.
- */
+/** Wires the aquarium scene, controls and simulation systems. */
 public class MainScene extends Application {
 
-    public static final int canvasWidth = 2200;
-    public static final int canvasHeight = 1200;
-    public static final Random random = new Random();
+    private static final int canvasWidth = 1100;
+    private static final int canvasHeight = 650;
+    private final Random random = new Random();
 
-    List<Entity> entities = new ArrayList<>();
-    List<GameSystem> systems = new ArrayList<>();
+    private final List<Entity> entities = new ArrayList<>();
+    private final List<GameSystem> systems = new ArrayList<>();
 
     //GameLoop instance
     private GameLoop gameLoop;
@@ -46,24 +44,26 @@ public class MainScene extends Application {
 
     @Override
     public void start(Stage stage) {
-        // Canvas habilitates to draw
         Canvas canvas = new Canvas(canvasWidth, canvasHeight);
+        AquariumEntityFactory entityFactory = new AquariumEntityFactory(random, ImageManager.getInstance());
 
-        // At initiate add entities
         final int initialFishes = 22;
-        initialize(initialFishes);
+        entities.addAll(entityFactory.createInitialPopulation(
+                initialFishes, canvas.getWidth(), canvas.getHeight()));
 
-        CanvasBounceSystem canvasSystem = new CanvasBounceSystem(canvasWidth, canvasHeight);
+        CanvasBounceSystem canvasSystem = new CanvasBounceSystem(canvas);
         MovementSystem movement = new MovementSystem();
         RenderSystem render = new RenderSystem(canvas);
         VelocitySystem vel = new VelocitySystem();
         DebugCollisionRender debug = new DebugCollisionRender(canvas);
 
-        //add systems to the list
+        // Update simulation state before drawing the finished frame.
+        systems.add(new SteeringSystem());
         systems.add(movement);
-        systems.add(render);
         systems.add(canvasSystem);
+        systems.add(new FoodInteractionSystem());
         systems.add(vel);
+        systems.add(render);
         systems.add(debug);
 
         //Creates the game loop
@@ -101,139 +101,43 @@ public class MainScene extends Application {
             playPauseButton.setText(runningState ? "Pause" : "Play");
         });
 
-        //Start the game loop
+        // Start the game loop after all systems and controls are ready.
         gameLoop.start();
 
-        // User interaction: adds fishes with a click
-        canvas.setOnMouseClicked(e
-                -> {
-            Position position = new Position(e.getX(), e.getY());
-            //addCoralECS(position);
-            addMulticolorFish(position);
-        }
-        );
+        canvas.setOnMouseClicked(e -> entities.add(entityFactory.createFood(new Position(e.getX(), e.getY()))));
 
-        // Horizontal layout contains the buttons
-        HBox buttonLayout = new HBox();
-        buttonLayout.getChildren().addAll(toggleBoxButton, playPauseButton);
-        buttonLayout.setSpacing(
-                10);
+        Button addFishButton = new Button("Añadir pez");
+        addFishButton.setOnAction(e -> entities.add(entityFactory.createMulticolorFish(
+                new Position(canvas.getWidth() / 2, canvas.getHeight() / 2))));
+        Button resetButton = new Button("Reiniciar");
+        resetButton.setOnAction(e -> {
+            entities.clear();
+            entities.addAll(entityFactory.createInitialPopulation(
+                    initialFishes, canvas.getWidth(), canvas.getHeight()));
+            gameLoop.setRunning(true);
+            playPauseButton.setText("Pause");
+        });
+        Label instructions = new Label("Haz clic en el agua para echar comida");
 
-        //vertical layout adds the buttons and then the canvas or viceversa
-        VBox Layout = new VBox();
-        Layout.getChildren().addAll(buttonLayout, canvas);
+        FlowPane buttonLayout = new FlowPane();
+        buttonLayout.getChildren().addAll(toggleBoxButton, playPauseButton,
+                addFishButton, resetButton, instructions);
+        buttonLayout.setHgap(10);
+        buttonLayout.setVgap(6);
+        buttonLayout.setStyle("-fx-padding: 8; -fx-alignment: center-left;");
 
-        // Shows the canvas in a window
-        stage.setScene(new Scene(Layout));
+        Pane aquarium = new Pane(canvas);
+        canvas.widthProperty().bind(aquarium.widthProperty());
+        canvas.heightProperty().bind(aquarium.heightProperty());
+        BorderPane layout = new BorderPane();
+        layout.setTop(buttonLayout);
+        layout.setCenter(aquarium);
+
+        stage.setScene(new Scene(layout, canvasWidth, canvasHeight + 50));
         stage.setTitle("Acuario JavaFX");
+        stage.setMinWidth(520);
+        stage.setMinHeight(350);
         stage.show();
     }
 
-    private void initialize(int fishes) {
-        // At initiate adds x fishes in random places
-        for (int i = 0; i < fishes; i++) {
-            Position position = getRandomPoint();
-            addCoralECS(position);
-            addMulticolorFish(position);
-        }
-
-        // little bubbles
-        for (int i = 0; i < 50; i++) {
-            addBubbleECS(0.15 + Math.random() * 0.1, 140 + Math.random());
-        }
-
-        // medium bubbles
-        for (int i = 0; i < 45; i++) {
-            addBubbleECS(0.25 + Math.random() * 0.2, 100 + Math.random());
-        }
-
-        //big
-        for (int i = 0; i < 20; i++) {
-            addBubbleECS(0.4 + Math.random() * 0.3, 80 + Math.random());
-        }
-    }
-
-    public void addBubbleECS(double size, double speed) {
-        Position pos = getRandomPoint();
-        Entity bubble = new Entity();
-        bubble.add(new Bubble());
-        Transform transform = new Transform(pos.x(), pos.y(),0, size, size);
-        bubble.add(transform);
-        String imageKey = "bubble";
-        if (!ImageManager.getInstance().hasImage(imageKey)) {
-            ImageManager.getInstance().loadImage(imageKey, "/Images/bubbleColor.png");
-        }
-
-        SpriteComponent sprite = new SpriteComponent("bubble");
-        bubble.add(sprite);
-
-        double width = ImageManager.getInstance().getWidth("bubble");
-        bubble.add(new CircleCollider(width));
-        bubble.add(new VelocityComponent(0, -speed));
-
-        entities.add(bubble);
-    }
-
-    public void addCoralECS(Position pos) {
-        Entity fish = new Entity();
-        double scale = 0.3 + random.nextDouble(0.5);
-        Transform transform = new Transform(pos.x(), pos.y(),0, scale, scale);
-        fish.add(transform);
-
-        String imageKey = "coralfish";
-        if (!ImageManager.getInstance().hasImage(imageKey)) {
-            ImageManager.getInstance().loadImage(imageKey, "/Images/sketchPezCoral.png");
-        }
-
-        SpriteComponent sprite = new SpriteComponent("coralfish");
-        fish.add(sprite);
-        double width = ImageManager.getInstance().getWidth("coralfish");
-        double height = ImageManager.getInstance().getHeight("coralfish");
-        physics(fish, width, height);
-    }
-
-    public void addMulticolorFish(Position pos) {
-        Entity fish = new Entity();
-        double scale = 0.3 + random.nextDouble(0.5);
-        Transform transform = new Transform(pos.x(), pos.y(), 0, scale, scale);
-        fish.add(transform);
-
-        if (!ImageManager.getInstance().hasImage("multicolorfish")) {
-            ImageManager.getInstance().loadImage("multicolorfish", "/Images/pink_fish.png");
-        }
-        if (!ImageManager.getInstance().hasImage("redfish")) {
-            ImageManager.getInstance().loadImage("redfish", "/Images/red_fish.png");
-        }
-
-        Color color = new RandomColor().getColor();
-        String imageKey;
-        ColorSprite multi = new ColorSprite(color, random.nextDouble());
-        if (multi.getHueType().equals("TURQUOISE") || multi.getHueType().equals("PINK") || multi.getHueType().equals("PURPLE")) {
-            imageKey = "multicolorfish";
-        } else {
-            imageKey = "redfish";
-        }
-        fish.add(multi);
-        SpriteComponent sprite = new SpriteComponent(imageKey);
-        fish.add(sprite);
-        double width = ImageManager.getInstance().getWidth(imageKey);
-        double height = ImageManager.getInstance().getHeight(imageKey);
-        physics(fish, width, height);
-    }
-
-    private void physics(Entity fish, double width, double height) {
-        fish.add(new BoxCollider(width, height));
-        double velx = Math.random() * 80 - 40;
-        double vely = Math.random() * 80 - 40;
-        fish.add(new VelocityComponent(velx, vely));
-
-        entities.add(fish);
-    }
-
-    //to obtain a position inside canvas
-    public static Position getRandomPoint() {
-        double x = random.nextDouble() * (canvasWidth - 40);
-        double y = random.nextDouble() * (canvasHeight - 40);
-        return new Position(x, y);
-    }
 }

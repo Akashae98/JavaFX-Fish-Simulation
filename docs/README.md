@@ -5,6 +5,7 @@ This folder contains focused documentation for the project so the root README ca
 ## Available Guides
 
 - [Running Guide](RUNNING.md): setup, prerequisites, Maven Wrapper usage, IDE execution, and troubleshooting
+- [Implementation Plan](IMPLEMENTATION_PLAN.md): ECS audit, feature contracts, tickets, and acceptance criteria
 
 ## Planned Guides
 

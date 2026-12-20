@@ -46,7 +46,7 @@ jobs:
       - name: Build application jars
         shell: pwsh
         run: |
-          & "${{ matrix.maven_cmd }}" -B -DskipTests clean package dependency:copy-dependencies -DincludeScope=runtime
+          & "${{ matrix.maven_cmd }}" -B clean package dependency:copy-dependencies -DincludeScope=runtime
 
       - name: Prepare jpackage input
         shell: pwsh

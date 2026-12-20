@@ -9,10 +9,8 @@ import com.mycompany.animacionpecera.System.GameSystem;
 import javafx.animation.AnimationTimer;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.*;
+import javafx.scene.paint.Color;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  *
@@ -21,16 +19,14 @@ import java.util.logging.Logger;
 public class GameLoop extends AnimationTimer {
 
     private final GraphicsContext gc;
-    private final Canvas canvas;
-    List<Entity> entities;
-    List<GameSystem> systems;
+    private final List<Entity> entities;
+    private final List<GameSystem> systems;
     private boolean showBox;
     private boolean running = true;
 
     // Timing variables
     private long lastUpdate = 0;
-    private final long FRAME_INTERVAL = 16_666_667; // 60 fps
-    public static final double FRAME_SKIP_THRESHOLD = 0.5;
+    public static final double MAX_DELTA_TIME = 0.05;
     private double elapsedTime = 0;
     private int frames = 0;
     private double fps;
@@ -39,7 +35,6 @@ public class GameLoop extends AnimationTimer {
     //Constructor
     public GameLoop(Canvas canvas, List<Entity> entities, List<GameSystem> systems) {
         this.gc = canvas.getGraphicsContext2D();
-        this.canvas = canvas;
         this.entities = entities;
         this.systems = systems;
     }
@@ -56,30 +51,16 @@ public class GameLoop extends AnimationTimer {
             return;
         }
 
-        //Deltatime its seconds between current frame and the last
-        double deltaTime = (now - lastUpdate) / 1_000_000_000.0; // nanoseconds per second
+        double frameTime = Math.max(0, (now - lastUpdate) / 1_000_000_000.0);
         lastUpdate = now;
-
-        // clamping delta
-        if (deltaTime > FRAME_SKIP_THRESHOLD && DebugUtil.isDebugging()) {
-            System.out.println("Skipping frame: " + deltaTime);
-            lastUpdate = now;
-            return;
-        }
-
-        // Updates fps stats
-        updateFpsStats(deltaTime);
-
-        // UI (FPS)
-        displayFPS();
-
-        // Cap FPS to 60 (max 16.67 ms/frame)
-        capFrameRate(now);
+        double deltaTime = Math.min(frameTime, MAX_DELTA_TIME);
+        updateFpsStats(frameTime);
 
         //ECS
         for (GameSystem system : systems) {
             system.update(entities, deltaTime);
         }
+        displayFPS();
     }
 
     private void updateFpsStats(double deltaTime) {
@@ -100,17 +81,6 @@ public class GameLoop extends AnimationTimer {
         gc.fillText(String.format("%.3f ms/frame", msPerFrame), 10, 35);
     }
 
-    private void capFrameRate(long now) {
-        long elapsed = now - lastUpdate;
-        if (elapsed < FRAME_INTERVAL) {
-            try {
-                Thread.sleep((FRAME_INTERVAL - elapsed) / 1_000_000);
-            } catch (InterruptedException ex) {
-                Logger.getLogger(GameLoop.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        }
-    }
-
     // Public methods to control animation states
     public void setShowBox(boolean show) {
         this.showBox = show;
@@ -127,6 +97,7 @@ public class GameLoop extends AnimationTimer {
 
     public void setRunning(boolean running) {
         this.running = running;
+        lastUpdate = 0;
     }
 
     public boolean isRunning() {

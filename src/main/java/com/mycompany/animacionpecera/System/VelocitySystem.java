@@ -19,7 +19,9 @@ public class VelocitySystem extends GameSystem {
     @Override
     public void update(List<Entity> entities, double deltaTime) {
         for (Entity entity : entities) {
-            if (entity.hasComponent(SpriteComponent.class) && entity.hasComponent(VelocityComponent.class)) {
+            if (entity.hasComponent(SpriteComponent.class)
+                    && entity.hasComponent(VelocityComponent.class)
+                    && entity.hasComponent(Transform.class)) {
                 Transform transform = entity.getComponent(Transform.class);
                 VelocityComponent velocity = entity.getComponent(VelocityComponent.class);
                 SpriteComponent sprite = entity.getComponent(SpriteComponent.class);
