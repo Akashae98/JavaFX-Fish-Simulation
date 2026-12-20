@@ -1,7 +1,15 @@
+﻿# Maven build output
 /target/
+
+# IDE and editor configuration
 .idea/
 .vscode/
-.github/java-upgrade/
+.run/
+nbactions.xml
+nb-configuration.xml
+*.iml
 
-/.run/
-
+# Local generated files
+*.log
+.DS_Store
+Thumbs.db
