@@ -78,10 +78,11 @@ public class RenderSystem extends GameSystem {
 
             //a white circle to highlight the bubbles…?
             if (entity.hasComponent(Bubble.class)) {
-                gc.setFill(Color.rgb(255, 255, 255, 0.3));
+                gc.setFill(Color.rgb(112, 218, 228, 0.12));
                 gc.fillOval(transform.getX() - widthDraw / 2,
                         transform.getY() - widthDraw / 2, widthDraw, widthDraw);
-                gc.setStroke(Color.rgb(255, 255, 255, 0.5));
+                gc.setStroke(Color.rgb(211, 250, 249, 0.28));
+                gc.setLineWidth(Math.max(0.7, widthDraw * 0.025));
                 gc.strokeOval(transform.getX() - widthDraw / 2,
                         transform.getY() - widthDraw / 2, widthDraw, widthDraw);
             }
@@ -127,12 +128,9 @@ public class RenderSystem extends GameSystem {
                 new Stop(0.55, Color.rgb(199, 157, 105)),
                 new Stop(1, Color.rgb(113, 81, 57))));
         gc.fillOval(left, top, pelletWidth, pelletHeight);
-        gc.setStroke(Color.rgb(255, 239, 204, 0.9));
-        gc.setLineWidth(1.2);
+        gc.setStroke(Color.rgb(104, 76, 57, 0.55));
+        gc.setLineWidth(0.8);
         gc.strokeOval(left, top, pelletWidth, pelletHeight);
-        gc.setFill(Color.rgb(255, 247, 220, 0.8));
-        gc.fillOval(transform.getX() - radius * 0.35, transform.getY() - radius * 0.16,
-                Math.max(2, radius * 0.22), Math.max(2, radius * 0.16));
         gc.restore();
     }
 

@@ -70,12 +70,12 @@ public class MainScene extends Application {
         gameLoop = new GameLoop(canvas, entities, systems);
 
         //buttons
-        Button toggleBoxButton = new Button("Show Boxes");
+        Button toggleBoxButton = new Button("Show Collisions");
         toggleBoxButton.getStyleClass().addAll("aquarium-button", "aquarium-button-debug");
         toggleBoxButton.setOnAction(e -> {
             boolean newShowBox = !gameLoop.isShowBox();
             gameLoop.setShowBox(newShowBox);
-            toggleBoxButton.setText(newShowBox ? "Hide Boxes" : "Show Boxes");
+            toggleBoxButton.setText(newShowBox ? "Hide Collisions" : "Show Collisions");
         });
 
         Button playPauseButton = new Button("Pause");
@@ -84,7 +84,7 @@ public class MainScene extends Application {
         playPauseButton.setOnAction(e -> {
             boolean runningState = !gameLoop.isRunning();
             gameLoop.setRunning(runningState);
-            playPauseButton.setText(runningState ? "Pause" : "Play");
+            playPauseButton.setText(runningState ? "Pause" : "Resume");
         });
 
         // Start the game loop after all systems and controls are ready.
@@ -92,11 +92,11 @@ public class MainScene extends Application {
 
         canvas.setOnMouseClicked(e -> entities.add(entityFactory.createFood(new Position(e.getX(), e.getY()))));
 
-        Button addFishButton = new Button("Añadir pez");
+        Button addFishButton = new Button("Add Fish");
         addFishButton.getStyleClass().addAll("aquarium-button", "aquarium-button-fish");
         addFishButton.setOnAction(e -> entities.add(entityFactory.createMulticolorFish(
                 new Position(canvas.getWidth() / 2, canvas.getHeight() / 2))));
-        Button resetButton = new Button("Reiniciar");
+        Button resetButton = new Button("Reset");
         resetButton.getStyleClass().addAll("aquarium-button", "aquarium-button-reset");
         resetButton.setOnAction(e -> {
             entities.clear();
@@ -105,7 +105,7 @@ public class MainScene extends Application {
             gameLoop.setRunning(true);
             playPauseButton.setText("Pause");
         });
-        Label instructions = new Label("Haz clic en el agua para echar comida");
+        Label instructions = new Label("Click the water to drop food");
 
         FlowPane buttonLayout = new FlowPane();
         buttonLayout.getChildren().addAll(toggleBoxButton, playPauseButton,

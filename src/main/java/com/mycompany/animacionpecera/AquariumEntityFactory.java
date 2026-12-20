@@ -91,7 +91,7 @@ public final class AquariumEntityFactory {
         Entity food = new Entity();
         food.add(new Transform(position.x(), position.y(), 0, 1, 1));
         food.add(new FoodComponent());
-        food.add(new CircleCollider(22)); // A visible pellet radius of 11 px.
+        food.add(new CircleCollider(18)); // A visible pellet radius of 9 px.
         return food;
     }
 
