@@ -4,13 +4,13 @@
  */
 package com.mycompany.animacionpecera;
 
+import com.mycompany.animacionpecera.System.DebugCollisionRender;
+import com.mycompany.animacionpecera.System.GameSystem;
 import javafx.animation.AnimationTimer;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.*;
+import javafx.scene.paint.Color;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  *
@@ -19,25 +19,24 @@ import java.util.logging.Logger;
 public class GameLoop extends AnimationTimer {
 
     private final GraphicsContext gc;
-    private final Canvas canvas;
-    private final List<SceneObject> sceneObjectList;
+    private final List<Entity> entities;
+    private final List<GameSystem> systems;
     private boolean showBox;
     private boolean running = true;
 
     // Timing variables
     private long lastUpdate = 0;
-    private final long FRAME_INTERVAL = 16_666_667; // 60 fps
-    public static final double FRAME_SKIP_THRESHOLD = 0.5;
+    public static final double MAX_DELTA_TIME = 0.05;
     private double elapsedTime = 0;
     private int frames = 0;
     private double fps;
     private double msPerFrame;
 
-    // Constructor
-    public GameLoop(GraphicsContext gc, Canvas canvas, List<SceneObject> sceneObjectList) {
-        this.gc = gc;
-        this.canvas = canvas;
-        this.sceneObjectList = sceneObjectList;
+    //Constructor
+    public GameLoop(Canvas canvas, List<Entity> entities, List<GameSystem> systems) {
+        this.gc = canvas.getGraphicsContext2D();
+        this.entities = entities;
+        this.systems = systems;
     }
 
     @Override
@@ -52,51 +51,16 @@ public class GameLoop extends AnimationTimer {
             return;
         }
 
-        //Deltatime its seconds between current frame and the last
-        double deltaTime = (now - lastUpdate) / 1_000_000_000.0; // nanoseconds per second
+        double frameTime = Math.max(0, (now - lastUpdate) / 1_000_000_000.0);
         lastUpdate = now;
+        double deltaTime = Math.min(frameTime, MAX_DELTA_TIME);
+        updateFpsStats(frameTime);
 
-        // clamping delta
-        if (deltaTime > FRAME_SKIP_THRESHOLD && DebugUtil.isDebugging()) {
-            System.out.println("Skipping frame: " + deltaTime);
-            lastUpdate = now;
-            return;
+        //ECS
+        for (GameSystem system : systems) {
+            system.update(entities, deltaTime);
         }
-
-        // Logic
-        updateGameLogic(deltaTime);
-
-        // Rendering
-        renderScene(deltaTime);
-
-        // Updates fps stats
-        updateFpsStats(deltaTime);
-
-        // UI (FPS)
         displayFPS();
-
-        // Cap FPS to 60 (max 16.67 ms/frame)
-        capFrameRate(now);
-    }
-
-    private void updateGameLogic(double deltaTime) {
-        for (SceneObject object : sceneObjectList) {
-            object.move(deltaTime);
-        }
-    }
-
-    private void renderScene(double deltaTime) {
-        // Gradient background simulates water 
-        LinearGradient background = new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.rgb(127, 240, 220)),
-                new Stop(1, Color.rgb(70, 130, 180)));
-        gc.setFill(background);
-        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-
-        // Rendering
-        for (SceneObject object : sceneObjectList) {
-            object.draw(gc, showBox, deltaTime);
-        }
     }
 
     private void updateFpsStats(double deltaTime) {
@@ -117,32 +81,27 @@ public class GameLoop extends AnimationTimer {
         gc.fillText(String.format("%.3f ms/frame", msPerFrame), 10, 35);
     }
 
-    private void capFrameRate(long now) {
-        long elapsed = now - lastUpdate;
-        if (elapsed < FRAME_INTERVAL) {
-            try {
-                Thread.sleep((FRAME_INTERVAL - elapsed) / 1_000_000);
-            } catch (InterruptedException ex) {
-                Logger.getLogger(GameLoop.class.getName()).log(Level.SEVERE, null, ex);
+    // Public methods to control animation states
+    public void setShowBox(boolean show) {
+        this.showBox = show;
+        for (GameSystem system : systems) {
+            if (system instanceof DebugCollisionRender debugRender) {
+                debugRender.setShowBox(show);
             }
         }
     }
 
-    // Public methods to control animation states
-    public void setShowBox(boolean showBox) {
-        this.showBox = showBox;
+    public boolean isShowBox() {
+        return showBox;
     }
 
     public void setRunning(boolean running) {
         this.running = running;
+        lastUpdate = 0;
     }
 
     public boolean isRunning() {
         return running;
-    }
-
-    public boolean isShowBox() {
-        return showBox;
     }
 
 }

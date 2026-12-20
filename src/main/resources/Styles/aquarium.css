@@ -1,0 +1,40 @@
+.aquarium-button {
+    -fx-text-fill: #214156;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 13px;
+    -fx-background-radius: 9px;
+    -fx-border-radius: 9px;
+    -fx-border-width: 1px;
+    -fx-cursor: hand;
+}
+
+.aquarium-button:hover {
+    -fx-translate-y: -1px;
+    -fx-effect: dropshadow(gaussian, rgba(28, 62, 82, 0.18), 7, 0.15, 0, 2);
+}
+
+.aquarium-button:pressed {
+    -fx-translate-y: 0px;
+    -fx-opacity: 0.86;
+}
+
+.aquarium-button-debug {
+    -fx-background-color: #e7dcf3;
+    -fx-border-color: #d3c3e6;
+}
+
+.aquarium-button-play {
+    -fx-background-color: #d8efdf;
+    -fx-border-color: #c3e2ce;
+}
+
+.aquarium-button-fish {
+    -fx-background-color: #d5edf3;
+    -fx-border-color: #bfdee8;
+}
+
+.aquarium-button-reset {
+    -fx-background-color: #f0e5d7;
+    -fx-border-color: #e2d4c2;
+}
